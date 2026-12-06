@@ -542,7 +542,7 @@ with torch.autocast(device_type=args.device, dtype=torch.bfloat16):
 
 ### Q2: CrossEntropy Loss 的公式含义是什么？为什么语言模型用它？
 
-**答**：交叉熵损失公式为 $L = -\sum_{i} y_i \log(p_i)$，其中 $y_i$ 是真实标签的 one-hot 编码，$p_i$ 是模型的预测概率。对于语言模型，简化为 $L = -\log(p_{\text{correct}})$，即对正确 token 的预测概率取负对数。
+**答**：交叉熵损失公式为 $L = -\sum_{i} y_i \log(p_i)$，其中 $y_i$ 是真实标签的 one-hot 编码， $p_i$ 是模型的预测概率。对于语言模型，简化为 $L = -\log(p_{\text{correct}})$，即对正确 token 的预测概率取负对数。
 
 语言模型用它的原因：
 1. 语言模型的任务是"预测下一个 token"，本质是多分类问题（从 vocab_size 个候选中选一个），交叉熵是多分类的标准损失函数；

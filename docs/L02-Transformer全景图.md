@@ -200,7 +200,7 @@ $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)
 
 别被公式吓到！我们逐步分解：
 
-#### 第 1 步：$QK^T$（计算匹配度）
+#### 第 1 步： $QK^T$（计算匹配度）
 
 Q 和 K 做矩阵乘法，得到一个"注意力分数矩阵"。
 
@@ -229,7 +229,7 @@ softmax 变得更平滑，不会过度集中
 
 **面试常考点**：不除以 $\sqrt{d_k}$，softmax 的输入值会过大，梯度会非常小（softmax 在极端值处梯度趋近于 0），导致训练不稳定。
 
-#### 第 3 步：$\text{softmax}$（转化为概率）
+#### 第 3 步： $\text{softmax}$（转化为概率）
 
 将分数归一化为概率分布（所有值在 0-1 之间，总和为 1）。
 
@@ -448,11 +448,11 @@ MiniMind 的每个 Transformer Block（`MiniMindBlock`）结构如下：
 
 ### Q1: Attention 公式中为什么要除以 √d_k？
 
-**答**：当 Key 的维度 $d_k$ 较大时，$QK^T$ 的点积结果会随维度增大而增大（方差约为 $d_k$）。如果不缩放，softmax 的输入值会非常大，导致梯度趋近于 0（梯度消失），模型无法有效学习。除以 $\sqrt{d_k}$ 将方差控制在 1 附近，使 softmax 的输出不会过于集中在某一个位置，保证梯度正常流动。这种做法也被称为 Scaled Dot-Product Attention。
+**答**：当 Key 的维度 $d_k$ 较大时， $QK^T$ 的点积结果会随维度增大而增大（方差约为 $d_k$）。如果不缩放，softmax 的输入值会非常大，导致梯度趋近于 0（梯度消失），模型无法有效学习。除以 $\sqrt{d_k}$ 将方差控制在 1 附近，使 softmax 的输出不会过于集中在某一个位置，保证梯度正常流动。这种做法也被称为 Scaled Dot-Product Attention。
 
 ### Q2: 残差连接的作用是什么？如果去掉会怎样？
 
-**答**：残差连接将层的输入直接加到层的输出上（$y = F(x) + x$），有三个主要作用：
+**答**：残差连接将层的输入直接加到层的输出上（ $y = F(x) + x$），有三个主要作用：
 1. **缓解梯度消失**：梯度可以通过"短路"直接传回浅层，避免在深层网络中消失；
 2. **使深层网络可训练**：ResNet 论文证明，没有残差连接时，超过一定深度的网络性能反而下降（退化问题）；
 3. **保证下限**：即使某一层完全没学到有用的变换，输出至少等于输入，不会变差。
@@ -460,7 +460,7 @@ MiniMind 的每个 Transformer Block（`MiniMindBlock`）结构如下：
 
 ### Q3: Transformer 相比 RNN 的并行性优势体现在哪里？
 
-**答**：RNN 处理序列是串行的——必须先处理第 1 个 token，拿到隐藏状态后才能处理第 2 个，依此类推。序列长度为 N，则需要 N 步串行计算。Transformer 的 Self-Attention 一次性计算所有 token 之间的关系（$QK^T$ 是一次矩阵乘法），序列中的所有位置可以并行处理。时间复杂度从 $O(N)$ 步串行降为 $O(1)$ 步并行（但空间复杂度是 $O(N^2)$，因为要存储 $N \times N$ 的注意力矩阵）。这使得 Transformer 在 GPU 上的训练速度远快于 RNN。
+**答**：RNN 处理序列是串行的——必须先处理第 1 个 token，拿到隐藏状态后才能处理第 2 个，依此类推。序列长度为 N，则需要 N 步串行计算。Transformer 的 Self-Attention 一次性计算所有 token 之间的关系（ $QK^T$ 是一次矩阵乘法），序列中的所有位置可以并行处理。时间复杂度从 $O(N)$ 步串行降为 $O(1)$ 步并行（但空间复杂度是 $O(N^2)$，因为要存储 $N \times N$ 的注意力矩阵）。这使得 Transformer 在 GPU 上的训练速度远快于 RNN。
 
 ### Q4: 什么是 GQA（Grouped-Query Attention）？MiniMind 为什么用它？
 
@@ -468,7 +468,7 @@ MiniMind 的每个 Transformer Block（`MiniMindBlock`）结构如下：
 
 ### Q5: Pre-Norm 和 Post-Norm 有什么区别？MiniMind 用哪种？
 
-**答**：Post-Norm（原始 Transformer）在子层之后做 LayerNorm：$y = \text{Norm}(F(x) + x)$。Pre-Norm 在子层之前做：$y = F(\text{Norm}(x)) + x$。MiniMind 采用 Pre-Norm（使用 RMSNorm）。Pre-Norm 的优势：(1) 训练更稳定，不需要 warm-up；(2) 梯度流动更顺畅，因为残差路径上没有 Norm 阻碍。缺点是理论上 Post-Norm 收敛后的效果上限可能略高，但在实践中 Pre-Norm 已成为大模型的标配。
+**答**：Post-Norm（原始 Transformer）在子层之后做 LayerNorm： $y = \text{Norm}(F(x) + x)$。Pre-Norm 在子层之前做： $y = F(\text{Norm}(x)) + x$。MiniMind 采用 Pre-Norm（使用 RMSNorm）。Pre-Norm 的优势：(1) 训练更稳定，不需要 warm-up；(2) 梯度流动更顺畅，因为残差路径上没有 Norm 阻碍。缺点是理论上 Post-Norm 收敛后的效果上限可能略高，但在实践中 Pre-Norm 已成为大模型的标配。
 
 ---
 
